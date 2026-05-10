@@ -52,6 +52,8 @@ const CREW = {
 // 1a. Use document.getElementById to grab the element with id "page-title".
 //     Save it in a const called pageTitle. Then console.log(pageTitle).
 // TODO 1a:
+const pageTitle = document.getElementById("page-title");
+console.log(pageTitle);
 
 
 // 1b. Use document.getElementsByClassName to grab all elements with the
@@ -59,12 +61,17 @@ const CREW = {
 //     Then console.log statList AND console.log Array.isArray(statList).
 //     (Spoiler from the slides: it's NOT a real array.)
 // TODO 1b:
+const statList = document.getElementsByClassName("stat");
+console.log(statList);
+console.log(Array.isArray(statList));
 
 
 // 1c. Use document.getElementsByTagName to grab every <button> on the page.
 //     Save it in a const called allButtons. Then console.log how many
 //     buttons there are using allButtons.length.
 // TODO 1c:
+const allButtons = document.getElementsByTagName("button");
+console.log(allButtons.length);
 
 
 // 1d. Use document.querySelector to grab the FIRST element matching
@@ -72,6 +79,10 @@ const CREW = {
 //     Then use document.querySelectorAll to grab ALL of them — save that in
 //     a const called allSwitchBtns. console.log both.
 // TODO 1d:
+const firstSwitchBtn = document.querySelector(".switch-btn");
+const allSwitchBtns = document.querySelectorAll(".switch-btn");
+console.log(firstSwitchBtn);
+console.log(allSwitchBtns);
 
 
 /* =========================================================
@@ -84,6 +95,10 @@ const CREW = {
 //    Then call .forEach() on statArray and console.log each stat element's
 //    .innerText. (.forEach would NOT work on the original NodeList!)
 // TODO 2:
+const statArray = [...statList];
+statArray.foreach(function(stat){
+  console.log(stat.innerText);
+});
 
 
 /* =========================================================
@@ -117,6 +132,10 @@ const CREW = {
 //      document.getElementById("stats").appendChild(li);
 //
 // TODO 3:
+function showMember(key){
+  const member = CREW[key];
+  document.getElementById("member-name").innerText = member.name;
+}
 
 
 /* =========================================================
@@ -133,7 +152,12 @@ const CREW = {
 //     HINT: <button data-member="dom"> ... </button>
 //           In JS: btn.dataset.member  // "dom"
 // TODO 4a:
-
+allSwitchBtns.forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    const memberKey = btn.dataset.member;
+    showMember(memberKey);
+  });
+});
 
 // 4b. Wire up the "Remove from Crew" button (id="remove-member-btn").
 //     When clicked, remove the entire #crew-card from the page.
@@ -141,7 +165,11 @@ const CREW = {
 //     Use the parentNode trick from the slides:
 //       oldNode.parentNode.removeChild(oldNode)
 // TODO 4b:
-
+const removeMemberBtn = document.getElementById("remove-member-btn");
+removeMemberBtn.addEventListener("click", function() {
+  const crewCard = document.getElementById("crew-card");
+  crewCard.parentNode.removeChild(crewCard);
+});
 
 /* =========================================================
    PART 5 — FORMS
@@ -167,7 +195,36 @@ const CREW = {
 //      li.appendChild(deleteBtn);
 //
 // TODO 5:
-
+const addMemberForm = document.getElementById("add-member-form");
+addMemberForm.addEventListener("submit", function(event) {
+  event.preventDefault();
+  
+  const nameInput = document.getElementById("new-name");
+  const rideInput = document.getElementById("new-ride");
+  const name = nameInput.value;
+  const ride = rideInput.value;
+  
+  if (name === "" || ride === "") {
+    return;
+  }
+  
+  const li = document.createElement("li");
+  li.innerText = name + " drives a " + ride + " ";
+  
+  const deleteBtn = document.createElement("button");
+  deleteBtn.className = "delete-btn";
+  deleteBtn.innerText = "Remove";
+  deleteBtn.addEventListener("click", function() {
+    li.parentNode.removeChild(li);
+  });
+  
+  li.appendChild(deleteBtn);
+  
+  document.getElementById("recruits").appendChild(li);
+  
+  nameInput.value = "";
+  rideInput.value = "";
+});
 
 /* =========================================================
    PART 6 — CHANGING STYLES
@@ -182,7 +239,22 @@ const CREW = {
 //
 //    Use:  document.getElementById("crew-card").style.backgroundColor = "..."
 // TODO 6:
+const redBtn = document.getElementById("red-btn");
+const blueBtn = document.getElementById("blue-btn");
+const resetBtn = document.getElementById("reset-btn");
+const crewCard = document.getElementById("crew-card");
 
+redBtn.addEventListener("click", function() {
+  crewCard.style.backgroundColor = "#5a1a1a";
+});
+
+blueBtn.addEventListener("click", function() {
+  crewCard.style.backgroundColor = "#1a2a5a";
+});
+
+resetBtn.addEventListener("click", function() {
+  crewCard.style.backgroundColor = "#2a2a2a";
+});
 
 /* =========================================================
    STRETCH GOALS (optional)
