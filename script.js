@@ -6,6 +6,8 @@
    Windows/Linux). Use console.log() liberally to debug.
    ========================================================= */
 
+// const { createElement } = require("react");
+
 
 /* ---------- CREW DATA ----------
    Don't change this object. You'll read from it in Part 3.
@@ -52,27 +54,35 @@ const CREW = {
 // 1a. Use document.getElementById to grab the element with id "page-title".
 //     Save it in a const called pageTitle. Then console.log(pageTitle).
 // TODO 1a:
-
+const pageTitle = document.getElementById("page-title");
+console.log(pageTitle); 
 
 // 1b. Use document.getElementsByClassName to grab all elements with the
 //     class "stat". Save it in a const called statList.
 //     Then console.log statList AND console.log Array.isArray(statList).
 //     (Spoiler from the slides: it's NOT a real array.)
 // TODO 1b:
-
+const statList = document.getElementsByClassName("stat");
+console.log(statList);
+console.log(Array.isArray(statList));
 
 // 1c. Use document.getElementsByTagName to grab every <button> on the page.
 //     Save it in a const called allButtons. Then console.log how many
 //     buttons there are using allButtons.length.
 // TODO 1c:
-
+const allButtons = document.getElementsByTagName("button"); 
+console.log(allButtons.length);
 
 // 1d. Use document.querySelector to grab the FIRST element matching
 //     ".switch-btn" (a CSS selector). Save it in a const called firstSwitchBtn.
 //     Then use document.querySelectorAll to grab ALL of them — save that in
 //     a const called allSwitchBtns. console.log both.
 // TODO 1d:
+const firstSwitchBtn = document.querySelector(".switch-btn");
+const allSwitchBtns = document.querySelectorAll(".switch-btn")
 
+console.log(firstSwitchBtn);
+console.log(allSwitchBtns);
 
 /* =========================================================
    PART 2 — TURN A NODELIST INTO A REAL ARRAY
@@ -84,7 +94,8 @@ const CREW = {
 //    Then call .forEach() on statArray and console.log each stat element's
 //    .innerText. (.forEach would NOT work on the original NodeList!)
 // TODO 2:
-
+const statArray = [...statList]
+statArray.forEach((stat)=>{console.log(stat.innerText)});
 
 /* =========================================================
    PART 3 — CHANGING THE DOM (CHARACTER SWITCHER)
@@ -117,7 +128,23 @@ const CREW = {
 //      document.getElementById("stats").appendChild(li);
 //
 // TODO 3:
+  function showMember(key)
+  {
+    const member = CREW[key];
+    document.getElementById("member-name").innerText = member.name;
+    document.querySelector(".bio").innerText = member.bio;
+    document.getElementById("member-photo").src = member.photo;
+    
+    const currentStats = document.getElementById("stats");
+    currentStats.innerHTML = ""; 
 
+    member.stats.forEach(stat=>{
+      const li = document.createElement("li"); 
+      li.className="stat";
+      li.innerText = stat;
+      currentStats.appendChild(li);
+    });
+  }
 
 /* =========================================================
    PART 4 — EVENT LISTENERS
@@ -133,7 +160,13 @@ const CREW = {
 //     HINT: <button data-member="dom"> ... </button>
 //           In JS: btn.dataset.member  // "dom"
 // TODO 4a:
+allSwitchBtns.forEach((btn)=>{
+  btn.addEventListener("click", ()=>{
+    const memberKey = btn.dataset.member;
 
+    showMember(memberKey);
+  });
+});
 
 // 4b. Wire up the "Remove from Crew" button (id="remove-member-btn").
 //     When clicked, remove the entire #crew-card from the page.
@@ -141,7 +174,11 @@ const CREW = {
 //     Use the parentNode trick from the slides:
 //       oldNode.parentNode.removeChild(oldNode)
 // TODO 4b:
-
+document.getElementById("remove-member-btn").addEventListener("click", ()=>{
+  const oldNode = document.getElementById("crew-card")
+  
+  oldNode.parentNode.removeChild(oldNode);
+});
 
 /* =========================================================
    PART 5 — FORMS
@@ -167,6 +204,32 @@ const CREW = {
 //      li.appendChild(deleteBtn);
 //
 // TODO 5:
+document.getElementById("add-member-form").addEventListener("submit", (event)=>{
+  event.preventDefault();
+  const nameInput = document.getElementById("new-name");
+  const rideInput = document.getElementById("new-ride");
+  const name = nameInput.value;
+  const ride = rideInput.value;
+
+  if(name.length == 0 || ride.length == 0) return;
+
+  const li = document.createElement("li"); 
+  li.innerText = `${name} drives a ${ride}. Date: ${new Date().toLocaleTimeString()} `;
+
+  const deleteBtn = document.createElement("button"); 
+  deleteBtn.className="delete-btn"; 
+  deleteBtn.innerText = "Remove";
+  deleteBtn.addEventListener("click", ()=>{
+    li.parentNode.removeChild(li);
+  });
+
+  li.appendChild(deleteBtn);
+  document.getElementById("recruits").appendChild(li);
+
+  //Clear inputs
+  nameInput.value = ""; 
+  rideInput.value = "";
+})
 
 
 /* =========================================================
@@ -183,6 +246,13 @@ const CREW = {
 //    Use:  document.getElementById("crew-card").style.backgroundColor = "..."
 // TODO 6:
 
+function changeCrewCardColor(colorCode)
+{
+  document.getElementById("crew-card").style.backgroundColor = colorCode;
+}
+document.getElementById("red-btn").addEventListener("click", () => changeCrewCardColor("#5a1a1a"));
+document.getElementById("blue-btn").addEventListener("click", () => changeCrewCardColor("#1a2a5a"));
+document.getElementById("reset-btn").addEventListener("click", () => changeCrewCardColor("#2a2a2a"));
 
 /* =========================================================
    STRETCH GOALS (optional)
